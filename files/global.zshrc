@@ -257,7 +257,6 @@ __fzf_find() {
 __fzf_cd() {
 	dest="$(__find directory | fzf --scheme=path)"
 	if [ -n "$dest" ]; then
-		dest="$root/$dest"
 		__replace_line "cd $(printf "%q" "$dest")"
 		zle accept-line
 	fi
