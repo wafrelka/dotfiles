@@ -185,8 +185,12 @@ __update_term_title() {
 }
 
 __update_workdir() {
-	if [ -z "${SSH_CONNECTION}" ]; then
-		printf "\033]7;file://%s%s\033\\" "${HOST}" "${PWD}"
+	if [ -n "${SSH_CONNECTION}" ]; then
+		return
+	fi
+	printf "\033]7;file://%s%s\033\\" "${HOST}" "${PWD}"
+	if [ -n "${WT_SESSION}" ] && command -v wslpath >/dev/null; then
+		printf "\033]9;9;%s\033\\" "$(wslpath -w "${PWD}")"
 	fi
 }
 
