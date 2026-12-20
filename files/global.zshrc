@@ -7,28 +7,18 @@ alias lx="ls -F -A -l --color=auto"
 alias less="less -R --tabs=4"
 alias grep="grep --color=auto"
 
+
 ## --- kubernetes functions ---
 
-export XKUBE_KUBECONFIG="$HOME/.kube/xkube.config"
-xkube() {
-	KUBECONFIG="${KUBECONFIG:-"$XKUBE_KUBECONFIG"}" command "$@"
+kubesudo() {
+	local files=("$HOME/.kube/config.d/"*.config(N))
+	local kubeconfig="${(j.:.)files}"
+	KUBECONFIG="${KUBECONFIG-:"$kubeconfig"}" command "$@"
 }
-xkube-ctx() {
-	local ctx="$1"
-	local rest=("${@:2}")
-	local tmp="$(mktemp --tmpdir xkube.XXXXXXXXXX.config)"
-	{
-		export KUBECONFIG="${tmp}:${KUBECONFIG:-"$XKUBE_KUBECONFIG"}"
-		command kubectl config use-context "${ctx}" || return 1
-		command "${rest[@]}"
-	} always {
-		rm -f -- "${tmp}"
-	}
-}
-kubectl() { xkube kubectl "$@"; }
-k9s() { LANG=en_US.UTF-8 xkube k9s "$@" ; }
-stern() { xkube stern "$@" ; }
-flux() { xkube flux "$@" ; }
+kubectl() { kubesudo kubectl "$@"; }
+k9s() { LANG=en_US.UTF-8 kubesudo k9s "$@" ; }
+stern() { kubesudo stern "$@" ; }
+flux() { kubesudo flux "$@" ; }
 
 
 ## --- environment variables ---
